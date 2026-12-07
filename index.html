@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Vida VX2 Plus EV Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #090d16; color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.5); }
+    .tab-active { color: #38bdf8; border-top: 2px solid #38bdf8; }
+    input, select, textarea { background-color: #0f172a !important; color: #f8fafc !important; border: 1px solid #334155 !important; }
+    input:focus, select:focus { border-color: #38bdf8 !important; outline: none; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 select-none">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass px-4 py-3 flex items-center justify-between border-b border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center font-bold text-slate-950 text-base shadow-lg shadow-sky-500/20">
+        V2
+      </div>
+      <div>
+        <h1 class="text-sm font-bold tracking-tight text-white">Vida VX2 Plus Tracker</h1>
+        <p class="text-[11px] text-slate-400" id="headerSub">3.4 kWh Dual Pack • 88% Wall Eff.</p>
+      </div>
+    </div>
+    <button onclick="switchTab('scan')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-semibold flex items-center gap-1.5 active:scale-95 transition">
+      <span>📷</span> AI Scan
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- TAB: DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-4">
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">Latest Odometer</div>
+          <div class="text-2xl font-extrabold text-white mt-0.5" id="kpiOdo">348 km</div>
+          <div class="text-[11px] text-emerald-400 mt-1" id="kpiRangeEst">~88.7 km est. full range</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">EV Running Cost</div>
+          <div class="text-2xl font-extrabold text-sky-400 mt-0.5" id="kpiEvCostKm">₹0.31/km</div>
+          <div class="text-[11px] text-slate-400 mt-1" id="kpiTariffSub">₹7.12/kWh @ 88% eff.</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">Total Wall Energy</div>
+          <div class="text-xl font-bold text-amber-300 mt-0.5" id="kpiWallKwh">17.80 kWh</div>
+          <div class="text-[11px] text-slate-400 mt-1" id="kpiTotalBill">Total spent: ₹126.74</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400 font-medium">Real Efficiency</div>
+          <div class="text-xl font-bold text-purple-300 mt-0.5" id="kpiEffWh">38.3 Wh/km</div>
+          <div class="text-[11px] text-slate-400 mt-1" id="kpiSessionsCount">6 charge cycles logged</div>
+        </div>
+      </div>
+
+      <!-- EV vs Petrol Savings Card -->
+      <div class="glass rounded-2xl p-4 border border-emerald-500/30 bg-gradient-to-br from-emerald-950/30 to-slate-900/90">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">EV vs. Petrol Savings</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold" id="savingsMultiplier">10.0× cheaper</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <div>
+            <div class="text-2xl font-extrabold text-white" id="totalSavedAmount">₹974 saved</div>
+            <div class="text-xs text-slate-400 mt-0.5" id="savingsSubtitle">Across 348 km ridden vs. petrol scooter</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400">Petrol Benchmark</div>
+            <div class="text-sm font-bold text-rose-400" id="petrolCostKm">₹3.11/km</div>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex justify-between text-[11px] text-slate-400">
+          <span id="petrolFormulaLabel">₹115/L @ 37 km/L = ₹3.11/km</span>
+          <span id="netPerKmSaved">Save ₹2.80/km</span>
+        </div>
+      </div>
+
+      <!-- Recent Activity Preview -->
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Latest Charging Sessions</h2>
+          <button onclick="switchTab('charge')" class="text-xs text-sky-400 font-medium">View all →</button>
+        </div>
+        <div id="dashRecentCharges" class="space-y-2.5"></div>
+      </div>
+
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Odometer & Trip Snapshots</h2>
+          <button onclick="switchTab('trips')" class="text-xs text-sky-400 font-medium">View all →</button>
+        </div>
+        <div id="dashRecentOdo" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB: CHARGING LOGS -->
+    <section id="tab-charge" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-white mb-3">Log New Charging Cycle</h2>
+        <form id="chargeForm" class="space-y-3" onsubmit="addChargeSession(event)">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Date</label>
+              <input type="text" id="cDate" placeholder="DD/MM/YY" required class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Time Window</label>
+              <input type="text" id="cTime" placeholder="e.g. 7:00pm - 11:15pm" class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Start %</label>
+              <input type="number" id="cStart" min="0" max="100" placeholder="19" required class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">End %</label>
+              <input type="number" id="cEnd" min="0" max="100" placeholder="92" required class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Duration (hrs)</label>
+              <input type="number" step="0.05" id="cHours" placeholder="4.25" class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Notes (Front/Rear % or Range)</label>
+            <input type="text" id="cNotes" placeholder="Both batteries balanced, 102 km range" class="w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+            + Save Charging Cycle
+          </button>
+        </form>
+      </div>
+
+      <div class="space-y-2.5" id="chargeListFull"></div>
+    </section>
+
+    <!-- TAB: ODOMETER & TRIPS -->
+    <section id="tab-trips" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-white mb-3">Log Odometer / Trip Snapshot</h2>
+        <form id="odoForm" class="space-y-3" onsubmit="addOdoEntry(event)">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Date & Time</label>
+              <input type="text" id="oDate" placeholder="08/12/26 9:00am" required class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Odometer (km)</label>
+              <input type="number" step="0.1" id="oOdo" placeholder="385" required class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Front %</label>
+              <input type="number" id="oFront" min="0" max="100" placeholder="83" required class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Rear %</label>
+              <input type="number" id="oRear" min="0" max="100" placeholder="83" required class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Est. Range (km)</label>
+              <input type="number" id="oRange" placeholder="92" class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Trip Label & Dist</label>
+              <input type="text" id="oTrip" placeholder="Trip A: 13.6 km" class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Elapsed Time</label>
+              <input type="text" id="oElapsed" placeholder="00h 55m" class="w-full rounded-xl px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+            + Save Odometer Snapshot
+          </button>
+        </form>
+      </div>
+
+      <div class="space-y-2.5" id="odoListFull"></div>
+    </section>
+
+    <!-- TAB: AI DASHBOARD SCANNER -->
+    <section id="tab-scan" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">AI Dashboard Photo Scanner</h2>
+            <p class="text-[11px] text-slate-400">Snap or upload your Vida VX2 cluster photo</p>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold">Gemini Vision</span>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+          <label class="block text-[11px] text-slate-400">Gemini API Key (Saved locally on your Pixel)</label>
+          <div class="flex gap-2">
+            <input type="password" id="geminiApiKey" placeholder="AIzaSy..." class="flex-1 rounded-lg px-3 py-1.5 text-xs" onchange="saveApiKey()" />
+            <button onclick="saveApiKey()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold text-sky-300">Save</button>
+          </div>
+        </div>
+
+        <label class="block w-full border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-2xl p-6 text-center cursor-pointer transition">
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleDashboardImage(event)" />
+          <div class="text-2xl mb-1">📸</div>
+          <div class="text-xs font-bold text-white">Tap to Capture or Choose Dashboard Photo</div>
+          <div class="text-[11px] text-slate-400 mt-1">Reads F/R %, Range, Odo, Trip A/B, Clock & Charging Status</div>
+        </label>
+
+        <div id="scanPreviewBox" class="hidden space-y-3">
+          <img id="scanPreviewImg" class="w-full max-h-56 object-contain rounded-xl border border-slate-800 bg-black" />
+          <div id="scanStatus" class="text-xs text-sky-300 font-medium text-center">Analyzing dashboard...</div>
+          <div id="scanResultCard" class="hidden p-3.5 rounded-xl bg-slate-900 border border-sky-500/30 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2 text-xs" id="scanExtractedGrid"></div>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button onclick="applyScanToOdo()" class="py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">Log as Odo Snapshot</button>
+              <button onclick="applyScanToCharge()" class="py-2 rounded-lg bg-sky-500 text-slate-950 font-bold text-xs">Prefill Charge Form</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: SETTINGS & BACKUP -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <div class="glass rounded-2xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-white">Cost & Battery Parameters</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Electricity Tariff (₹/kWh)</label>
+            <input type="number" step="0.01" id="setTariff" class="w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Wall Efficiency (%)</label>
+            <input type="number" step="1" min="50" max="100" id="setWallEff" class="w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Battery Pack (kWh)</label>
+            <input type="number" step="0.1" id="setPackKwh" class="w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Real Consumption (Wh/km)</label>
+            <input type="number" step="0.1" id="setWhKm" class="w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Petrol Price (₹/Liter)</label>
+            <input type="number" step="0.1" id="setPetrolPrice" class="w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Petrol Mileage (km/L)</label>
+            <input type="number" step="0.5" id="setPetrolKmpl" class="w-full rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+          Save & Recalculate All
+        </button>
+      </div>
+
+      <div class="glass rounded-2xl p-4 space-y-2.5">
+        <h2 class="text-sm font-bold text-white">Backup & Data Management</h2>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportJson()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">
+            Export JSON Backup
+          </button>
+          <button onclick="exportCsv()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">
+            Export CSV Sheet
+          </button>
+        </div>
+        <label class="block w-full py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-center text-xs font-semibold text-sky-300 cursor-pointer">
+          Import JSON Backup
+          <input type="file" accept=".json" class="hidden" onchange="importJson(event)" />
+        </label>
+        <button onclick="resetDefaults()" class="w-full py-2 rounded-xl text-rose-400 text-[11px] font-medium mt-2">
+          Reset to Pre-loaded Logs
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800 px-2 py-1.5">
+    <div class="max-w-lg mx-auto grid grid-cols-5 text-center">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="py-1.5 text-[11px] font-semibold tab-active">
+        <div class="text-base">📊</div>Dashboard
+      </button>
+      <button onclick="switchTab('charge')" id="nav-charge" class="py-1.5 text-[11px] font-semibold text-slate-400">
+        <div class="text-base">⚡</div>Charge
+      </button>
+      <button onclick="switchTab('trips')" id="nav-trips" class="py-1.5 text-[11px] font-semibold text-slate-400">
+        <div class="text-base">🛵</div>Odo/Trips
+      </button>
+      <button onclick="switchTab('scan')" id="nav-scan" class="py-1.5 text-[11px] font-semibold text-slate-400">
+        <div class="text-base">📷</div>AI Scan
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="py-1.5 text-[11px] font-semibold text-slate-400">
+        <div class="text-base">⚙️</div>Cost & App
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const DEFAULT_STATE = {
+      settings: {
+        tariff: 7.12,
+        wallEff: 88,
+        packKwh: 3.4,
+        whPerKm: 38.3,
+        petrolPrice: 115,
+        petrolKmpl: 37
+      },
+      charges: [
+        { id: 1, date: "14/11/26", time: "Night", startPct: 20, endPct: 90, hours: 4.5, notes: "Night charge both batteries to 90% (est. 20% start)" },
+        { id: 2, date: "18/11/26", time: "Morning", startPct: 20, endPct: 85, hours: 4.2, notes: "Morning charge both batteries to 85% (est. 20% start)" },
+        { id: 3, date: "20/11/26", time: "Evening", startPct: 35, endPct: 90, hours: 3.25, notes: "3h 15m charge from 35% to 90%" },
+        { id: 4, date: "24/11/26", time: "7:00pm - 11:00pm", startPct: 23, endPct: 91, hours: 4.0, notes: "26 km initial range, 4 hrs till 11pm" },
+        { id: 5, date: "30/11/26", time: "8:00pm - 1:15am", startPct: 13, endPct: 98, hours: 5.25, notes: "15 km -> 108 km range, 5h 15m till 1:15am" },
+        { id: 6, date: "05/12/26", time: "7:00pm - 11:15pm", startPct: 19, endPct: 92, hours: 4.25, notes: "F:93% R:92%, 14 km -> 102 km range, 4h 15m" }
+      ],
+      odos: [
+        { id: 101, date: "30/11/26 7:49pm", odo: 301, front: 13, rear: 13, range: 15, trip: "Trip B: 64.0 km", elapsed: "04h 07m" },
+        { id: 102, date: "01/12/26 1:15am", odo: 301, front: 98, rear: 98, range: 108, trip: "Post-charge 98%", elapsed: "-" },
+        { id: 103, date: "02/12/26 9:14am", odo: 315, front: 83, rear: 83, range: 92, trip: "Trip A: 13.6 km", elapsed: "00h 55m" },
+        { id: 104, date: "03/12/26 10:47pm", odo: 348, front: 45, rear: 45, range: 51, trip: "Trip B: 22.8 km", elapsed: "01h 27m" },
+        { id: 105, date: "05/12/26 11:12pm", odo: 348, front: 93, rear: 92, range: 102, trip: "Post-charge 92.5%", elapsed: "-" }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem("vida_vx2_tracker_v2")) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let lastScanData = null;
+
+    function persist() {
+      localStorage.setItem("vida_vx2_tracker_v2", JSON.stringify(state));
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      ["dashboard", "charge", "trips", "scan", "settings"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        const nav = document.getElementById("nav-" + t);
+        if (t === tab) {
+          nav.classList.add("tab-active");
+          nav.classList.remove("text-slate-400");
+        } else {
+          nav.classList.remove("tab-active");
+          nav.classList.add("text-slate-400");
+        }
+      });
+    }
+
+    function calcSessionMetrics(c) {
+      const pctAdded = Math.max(0, c.endPct - c.startPct);
+      const netKwh = (pctAdded / 100) * state.settings.packKwh;
+      const wallKwh = netKwh / (state.settings.wallEff / 100);
+      const cost = wallKwh * state.settings.tariff;
+      return { pctAdded, netKwh, wallKwh, cost };
+    }
+
+    function renderAll() {
+      const s = state.settings;
+      document.getElementById("headerSub").textContent = `${s.packKwh} kWh Dual Pack • ${s.wallEff}% Wall Eff.`;
+
+      // Settings inputs
+      document.getElementById("setTariff").value = s.tariff;
+      document.getElementById("setWallEff").value = s.wallEff;
+      document.getElementById("setPackKwh").value = s.packKwh;
+      document.getElementById("setWhKm").value = s.whPerKm;
+      document.getElementById("setPetrolPrice").value = s.petrolPrice;
+      document.getElementById("setPetrolKmpl").value = s.petrolKmpl;
+
+      const savedKey = localStorage.getItem("vida_gemini_api_key") || "";
+      document.getElementById("geminiApiKey").value = savedKey;
+
+      // Aggregate charges
+      let totalWallKwh = 0;
+      let totalSpent = 0;
+      state.charges.forEach(c => {
+        const m = calcSessionMetrics(c);
+        totalWallKwh += m.wallKwh;
+        totalSpent += m.cost;
+      });
+
+      const latestOdoObj = state.odos.length ? state.odos[state.odos.length - 1] : { odo: 0 };
+      const latestOdo = latestOdoObj.odo;
+      const estFullRange = (s.packKwh * 1000) / s.whPerKm;
+      const wallKwhPerKm = (s.whPerKm / 1000) / (s.wallEff / 100);
+      const evCostKm = wallKwhPerKm * s.tariff;
+      const petrolCostKm = s.petrolPrice / s.petrolKmpl;
+      const savedPerKm = Math.max(0, petrolCostKm - evCostKm);
+      const totalSaved = latestOdo * savedPerKm;
+      const ratio = evCostKm > 0 ? (petrolCostKm / evCostKm) : 0;
+
+      document.getElementById("kpiOdo").textContent = `${latestOdo} km`;
+      document.getElementById("kpiRangeEst").textContent = `~${estFullRange.toFixed(1)} km est. full range`;
+      document.getElementById("kpiEvCostKm").textContent = `₹${evCostKm.toFixed(2)}/km`;
+      document.getElementById("kpiTariffSub").textContent = `₹${s.tariff.toFixed(2)}/kWh @ ${s.wallEff}% eff.`;
+      document.getElementById("kpiWallKwh").textContent = `${totalWallKwh.toFixed(2)} kWh`;
+      document.getElementById("kpiTotalBill").textContent = `Total spent: ₹${totalSpent.toFixed(2)}`;
+      document.getElementById("kpiEffWh").textContent = `${s.whPerKm.toFixed(1)} Wh/km`;
+      document.getElementById("kpiSessionsCount").textContent = `${state.charges.length} charge cycles logged`;
+
+      document.getElementById("savingsMultiplier").textContent = `${ratio.toFixed(1)}× cheaper`;
+      document.getElementById("totalSavedAmount").textContent = `₹${Math.round(totalSaved).toLocaleString()} saved`;
+      document.getElementById("savingsSubtitle").textContent = `Across ${latestOdo} km ridden vs. petrol scooter`;
+      document.getElementById("petrolCostKm").textContent = `₹${petrolCostKm.toFixed(2)}/km`;
+      document.getElementById("petrolFormulaLabel").textContent = `₹${s.petrolPrice}/L @ ${s.petrolKmpl} km/L = ₹${petrolCostKm.toFixed(2)}/km`;
+      document.getElementById("netPerKmSaved").textContent = `Save ₹${savedPerKm.toFixed(2)}/km`;
+
+      // Render Charges
+      const reversedCharges = [...state.charges].reverse();
+      document.getElementById("dashRecentCharges").innerHTML = reversedCharges.slice(0, 3).map(c => renderChargeCard(c, false)).join("");
+      document.getElementById("chargeListFull").innerHTML = reversedCharges.map(c => renderChargeCard(c, true)).join("");
+
+      // Render Odos
+      const reversedOdos = [...state.odos].reverse();
+      document.getElementById("dashRecentOdo").innerHTML = reversedOdos.slice(0, 3).map(o => renderOdoCard(o, false)).join("");
+      document.getElementById("odoListFull").innerHTML = reversedOdos.map(o => renderOdoCard(o, true)).join("");
+    }
+
+    function renderChargeCard(c, allowDelete) {
+      const m = calcSessionMetrics(c);
+      return `
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${c.date}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-semibold">${c.startPct}% → ${c.endPct}% (+${m.pctAdded}%)</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${c.time || ""} ${c.hours ? `• ${c.hours}h` : ""}</div>
+            ${c.notes ? `<div class="text-[11px] text-slate-500 mt-0.5">${c.notes}</div>` : ""}
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-bold text-emerald-400">₹${m.cost.toFixed(2)}</div>
+            <div class="text-[10px] text-slate-400">${m.wallKwh.toFixed(2)} wall kWh</div>
+            ${allowDelete ? `<button onclick="deleteCharge(${c.id})" class="text-[10px] text-rose-400 mt-1">Delete</button>` : ""}
+          </div>
+        </div>`;
+    }
+
+    function renderOdoCard(o, allowDelete) {
+      const avgPct = ((Number(o.front) + Number(o.rear)) / 2).toFixed(0);
+      return `
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${o.odo} km</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">F:${o.front}% R:${o.rear}%</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${o.date} • ${o.trip || `Avg ${avgPct}%`}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-bold text-sky-300">${o.range ? `${o.range} km` : "-"}</div>
+            <div class="text-[10px] text-slate-400">est. range</div>
+            ${allowDelete ? `<button onclick="deleteOdo(${o.id})" class="text-[10px] text-rose-400 mt-1">Delete</button>` : ""}
+          </div>
+        </div>`;
+    }
+
+    function addChargeSession(e) {
+      e.preventDefault();
+      state.charges.push({
+        id: Date.now(),
+        date: document.getElementById("cDate").value.trim(),
+        time: document.getElementById("cTime").value.trim(),
+        startPct: Number(document.getElementById("cStart").value),
+        endPct: Number(document.getElementById("cEnd").value),
+        hours: Number(document.getElementById("cHours").value) || 0,
+        notes: document.getElementById("cNotes").value.trim()
+      });
+      e.target.reset();
+      persist();
+      switchTab("dashboard");
+    }
+
+    function addOdoEntry(e) {
+      e.preventDefault();
+      state.odos.push({
+        id: Date.now(),
+        date: document.getElementById("oDate").value.trim(),
+        odo: Number(document.getElementById("oOdo").value),
+        front: Number(document.getElementById("oFront").value),
+        rear: Number(document.getElementById("oRear").value),
+        range: Number(document.getElementById("oRange").value) || 0,
+        trip: document.getElementById("oTrip").value.trim(),
+        elapsed: document.getElementById("oElapsed").value.trim()
+      });
+      e.target.reset();
+      persist();
+      switchTab("dashboard");
+    }
+
+    function deleteCharge(id) {
+      state.charges = state.charges.filter(c => c.id !== id);
+      persist();
+    }
+
+    function deleteOdo(id) {
+      state.odos = state.odos.filter(o => o.id !== id);
+      persist();
+    }
+
+    function saveSettings() {
+      state.settings.tariff = Number(document.getElementById("setTariff").value) || 7.12;
+      state.settings.wallEff = Number(document.getElementById("setWallEff").value) || 88;
+      state.settings.packKwh = Number(document.getElementById("setPackKwh").value) || 3.4;
+      state.settings.whPerKm = Number(document.getElementById("setWhKm").value) || 38.3;
+      state.settings.petrolPrice = Number(document.getElementById("setPetrolPrice").value) || 115;
+      state.settings.petrolKmpl = Number(document.getElementById("setPetrolKmpl").value) || 37;
+      persist();
+      alert("Settings saved & dashboard recalculated!");
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("geminiApiKey").value.trim();
+      localStorage.setItem("vida_gemini_api_key", val);
+    }
+
+    async function handleDashboardImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const apiKey = localStorage.getItem("vida_gemini_api_key");
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        document.getElementById("scanPreviewBox").classList.remove("hidden");
+        document.getElementById("scanPreviewImg").src = dataUrl;
+        document.getElementById("scanResultCard").classList.add("hidden");
+
+        if (!apiKey) {
+          document.getElementById("scanStatus").textContent = "Please paste & save your Gemini API key above first.";
+          return;
+        }
+
+        document.getElementById("scanStatus").textContent = "Reading Vida VX2 dashboard with Gemini Vision...";
+        const base64Data = dataUrl.split(",")[1];
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: "Extract metrics from this Vida VX2 electric scooter dashboard photo (even if rotated). Return ONLY valid JSON with keys: frontPct (number|null), rearPct (number|null), rangeKm (number|null), odoKm (number|null), tripLabel (string|null), tripDistKm (number|null), timeElapsed (string|null), clockTime (string|null), dateText (string|null), status (string|null), timeToFull (string|null)." },
+                  { inline_data: { mime_type: file.type || "image/jpeg", data: base64Data } }
+                ]
+              }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          const json = await res.json();
+          const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+          lastScanData = JSON.parse(rawText);
+          document.getElementById("scanStatus").textContent = "Extracted successfully:";
+          document.getElementById("scanExtractedGrid").innerHTML = Object.entries(lastScanData)
+            .filter(([_, v]) => v !== null && v !== "")
+            .map(([k, v]) => `<div class="p-2 rounded bg-slate-950"><span class="text-slate-400">${k}:</span> <strong class="text-white">${v}</strong></div>`)
+            .join("");
+          document.getElementById("scanResultCard").classList.remove("hidden");
+        } catch (err) {
+          document.getElementById("scanStatus").textContent = "Scan failed: " + err.message;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyScanToOdo() {
+      if (!lastScanData) return;
+      switchTab("trips");
+      document.getElementById("oDate").value = [lastScanData.dateText, lastScanData.clockTime].filter(Boolean).join(" ") || new Date().toLocaleDateString("en-GB");
+      if (lastScanData.odoKm) document.getElementById("oOdo").value = lastScanData.odoKm;
+      if (lastScanData.frontPct != null) document.getElementById("oFront").value = lastScanData.frontPct;
+      if (lastScanData.rearPct != null) document.getElementById("oRear").value = lastScanData.rearPct;
+      if (lastScanData.rangeKm) document.getElementById("oRange").value = lastScanData.rangeKm;
+      if (lastScanData.tripLabel || lastScanData.tripDistKm) {
+        document.getElementById("oTrip").value = `${lastScanData.tripLabel || "Trip"}: ${lastScanData.tripDistKm || ""} km`;
+      }
+      if (lastScanData.timeElapsed) document.getElementById("oElapsed").value = lastScanData.timeElapsed;
+    }
+
+    function applyScanToCharge() {
+      if (!lastScanData) return;
+      switchTab("charge");
+      const avg = (lastScanData.frontPct != null && lastScanData.rearPct != null)
+        ? Math.round((lastScanData.frontPct + lastScanData.rearPct) / 2)
+        : (lastScanData.frontPct ?? lastScanData.rearPct ?? "");
+      document.getElementById("cDate").value = lastScanData.dateText || new Date().toLocaleDateString("en-GB");
+      document.getElementById("cTime").value = lastScanData.clockTime || "";
+      if (lastScanData.status && lastScanData.status.toUpperCase().includes("CHARGING")) {
+        document.getElementById("cStart").value = avg;
+      } else {
+        document.getElementById("cEnd").value = avg;
+      }
+      document.getElementById("cNotes").value = `F:${lastScanData.frontPct}% R:${lastScanData.rearPct}% Range:${lastScanData.rangeKm || "-"}km`;
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vida-vx2-tracker-backup.json";
+      a.click();
+    }
+
+    function exportCsv() {
+      const rows = [["Date", "Time", "Start%", "End%", "Hours", "Wall_kWh", "Cost_INR", "Notes"]];
+      state.charges.forEach(c => {
+        const m = calcSessionMetrics(c);
+        rows.push([c.date, c.time, c.startPct, c.endPct, c.hours, m.wallKwh.toFixed(2), m.cost.toFixed(2), `"${(c.notes || "").replace(/"/g, '""')}"`]);
+      });
+      const blob = new Blob([rows.map(r => r.join(",")).join("
+")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "vida-vx2-charges.csv";
+      a.click();
+    }
+
+    function importJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state = JSON.parse(r.result);
+          persist();
+          alert("Backup imported!");
+        } catch {
+          alert("Invalid JSON file.");
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function resetDefaults() {
+      if (confirm("Reset to original pre-loaded data?")) {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        persist();
+      }
+    }
+
+    // Inline Web App Manifest for PWA Installability
+    const manifest = {
+      name: "Vida VX2 Plus EV Tracker",
+      short_name: "Vida VX2",
+      start_url: "./index.html",
+      display: "standalone",
+      background_color: "#090d16",
+      theme_color: "#0f172a",
+      icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230ea5e9'/><text x='50' y='64' font-size='46' font-family='sans-serif' font-weight='bold' fill='%23090d16' text-anchor='middle'>V2</text></svg>",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    renderAll();
+  </script>
+</body>
+</html>
